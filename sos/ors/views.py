@@ -120,9 +120,9 @@ def user_list(request):
 
     if request.method == "GET":
         form['list'] = UserService().search(form)
-        form['index'] = (form['page_no'] - 1) * form['page_size']
-        form['disable_previous'] = form['page_no'] == 1
-        form['disable_next'] = len(form['list']) < 5
+        # form['index'] = (form['page_no'] - 1) * form['page_size']
+        # form['disable_previous'] = form['page_no'] == 1
+        # form['disable_next'] = len(form['list']) < 5
 
         return render(request, "user_list.html", {"form": form})
 
