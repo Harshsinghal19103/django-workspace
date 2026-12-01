@@ -71,7 +71,12 @@ class UserCtl:
         self.form['dob'] = obj.dob.strftime('%Y-%m-%d')
         self.form['address'] = obj.address
 
-    def display(self, request):
+    def display(self, request, id = 0):
+
+        if id > 0:
+            user = UserService().get(id)
+            self.model_to_form(user)
+
         return render(request, 'user.html', {'form': self.form})
 
     def submit(self, request):

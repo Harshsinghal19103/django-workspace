@@ -5,13 +5,12 @@
     <title>Title</title>
 </head>
 <body>
-{% include "header.html" %}
+{% include 'header.html' %}
 <form method="POST">
     {% csrf_token %}
     <div align="center">
         <h1>User List</h1>
     </div>
-    {% if form.list|length > 0 %}
     <div align="center">
         <table>
             <tr>
@@ -29,7 +28,7 @@
             <th>FirstName</th>
             <th>LastName</th>
             <th>LoginId</th>
-            <th>Password</th>
+            <!--            <th>Password</th>-->
             <th>DOB</th>
             <th>Address</th>
             <th>Edit | Delete</th>
@@ -40,10 +39,10 @@
             <td>{{ l.first_name }}</td>
             <td>{{ l.last_name }}</td>
             <td>{{ l.login_id }}</td>
-            <td>{{ l.password }}</td>
+            <!--            <td>{{ l.password }}</td>-->
             <td>{{ l.dob }}</td>
             <td>{{ l.address }}</td>
-            <td><a href="/ors/save/{{l.id}}/">edit</a> | <a href="/ors/delete/{{l.id}}/">delete</a>
+            <td><a href="/ors/User/{{ l.id }}/">edit</a> | <a href="/ors/UserList/{{ l.id }}/">delete</a>
             </td>
         </tr>
         {% endfor %}
@@ -60,14 +59,7 @@
             </td>
         </tr>
     </table>
-    <input type="hidden" name="pageNo" value="{{form.page_no}}">
-    {% else %}
-    <div align="center">
-        <font color="red"><h3>No Record Found</h3></font>
-        <input type="submit" value="back">
-    </div>
-    {% endif %}
+    <input type="hidden" name="pageNo" value="{{ form.page_no}} ">
 </form>
-{% include 'footer.html' %}
 </body>
 </html>

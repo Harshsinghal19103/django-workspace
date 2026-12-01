@@ -63,7 +63,7 @@ class RegistrationCtl:
         obj.address = self.form['address']
         return obj
 
-    def display(self, request):
+    def display(self, request, id = 0):
         return render(request, 'registration.html', {'form': self.form})
 
     def submit(self, request):

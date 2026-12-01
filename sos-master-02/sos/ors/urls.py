@@ -4,5 +4,6 @@ from . import views
 urlpatterns = [
     path('', views.welcome),
     path('logout/', views.user_logout),
-    path('<page>/', views.action), # page = Welcome
+    path('<page>/', views.action),
+    path('<page>/<int:id>/', views.action),  # page = Welcome
 ]

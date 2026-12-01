@@ -30,7 +30,7 @@ class LoginCtl:
 
         return input_error['error']
 
-    def display(self, request):
+    def display(self, request, id = 0):
         return render(request, 'login.html', {'form': self.form})
 
     def submit(self, request):
