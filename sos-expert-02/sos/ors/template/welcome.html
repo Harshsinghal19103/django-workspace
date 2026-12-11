@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Welcome to ORS</title>
+</head>
+<body>
+{% include 'header.html' %}
+
+{% csrf_token %}
+<br><br><br><br><br><br>
+
+
+<div align="center">
+    <h1>Welcome to ORS</h1>
+    <h3>Hi, {{ request.session.first_name }}</h3>
+</div>
+
+{% include 'footer.html' %}
+</body>
+</html>
