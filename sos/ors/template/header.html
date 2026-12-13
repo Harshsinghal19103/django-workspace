@@ -1,42 +1,84 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Title</title>
-
+    <title>Home</title>
 </head>
 <body>
-<!--<h3>Hi, Guest</h3>-->
-<!--<a href="/ors/welcome/"><b>Welcome</b></a> <b>|</b>-->
-<!--<a href="/ors/signIn/"><b>Login</b></a> <b>|</b>-->
-<!--<a href="/ors/signUp/"><b>Registration</b></a>-->
 
-<!--{% if first_name != None %}-->
-<!--<h3>Hi, {{ first_name }}</h3>-->
-<!--<a href="#"><b>Add User</b></a> <b>|</b>-->
-<!--<a href="#"><b>User List</b></a> <b>|</b>-->
-<!--<a href="#"><b>Logout</b></a>-->
-<!--{% else %}-->
-<!--<h3>Hi, Guest</h3>-->
-<!--<a href="/ors/welcome/"><b>Welcome</b></a> <b>|</b>-->
-<!--<a href="/ors/signin/"><b>Login</b></a> <b>|</b>-->
-<!--<a href="/ors/signup/"><b>Registration</b></a>-->
-<!--{% endif %}-->
+{% if request.session.user %}
 
-{% if request.session.first_name != None %}
-<h3>Hi, {{ request.session.first_name }}</h3>
-<a href="/ors/save/"><b>Add User</b></a> <b>|</b>
-<a href="/ors/list/"><b>User List</b></a> <b>|</b>
-<a href="/ors/test_list/"><b>Test List</b></a> <b>|</b>
-<a href="/ors/logout/"><b>Logout</b></a>
+    <h3>
+        Hi, {{ request.session.user.first_name }}
+        ({{ request.session.user.role_name }})
+    </h3>
+
+    {% if request.session.user.role_name == "Admin" %}
+
+        <a href="/ors/User/"><b>Add User</b></a> |
+        <a href="/ors/UserList/"><b>User List</b></a> |
+        <a href="/ors/Role/"><b>Add Role</b></a> |
+        <a href="/ors/RoleList/"><b>Role List</b></a> |
+        <a href="/ors/College/"><b>Add College</b></a> |
+        <a href="/ors/CollegeList/"><b>College List</b></a> |
+        <a href="/ors/Course/"><b>Add Course</b></a> |
+        <a href="/ors/CourseList/"><b>Course List</b></a> |
+        <a href="/ors/Subject/"><b>Add Subject</b></a> |
+        <a href="/ors/SubjectList/"><b>Subject List</b></a> |
+        <a href="/ors/Faculty/"><b>Add Faculty</b></a> |
+        <a href="/ors/FacultyList/"><b>Faculty List</b></a> |
+        <a href="/ors/Marksheet/"><b>Add Marksheet</b></a> |
+        <a href="/ors/MarksheetList/"><b>Marksheet List</b></a> |
+        <a href="/ors/Student/"><b>Add Student</b></a> |
+        <a href="/ors/StudentList/"><b>Student List</b></a>
+
+    {% elif request.session.user.role_name == "College" %}
+
+        <a href="/ors/Course/"><b>Add Course</b></a> |
+        <a href="/ors/CourseList/"><b>Course List</b></a> |
+        <a href="/ors/Faculty/"><b>Add Faculty</b></a> |
+        <a href="/ors/FacultyList/"><b>Faculty List</b></a> |
+        <a href="/ors/Student/"><b>Add Student</b></a> |
+        <a href="/ors/StudentList/"><b>Student List</b></a> |
+        <a href="/ors/Subject/"><b>Add Subject</b></a> |
+        <a href="/ors/SubjectList/"><b>Subject List</b></a>
+
+    {% elif request.session.user.role_name == "Faculty" %}
+
+        <a href="/ors/Marksheet/"><b>Add Marksheet</b></a> |
+        <a href="/ors/MarksheetList/"><b>Marksheet List</b></a> |
+        <a href="/ors/Student/"><b>Add Student</b></a> |
+        <a href="/ors/StudentList/"><b>Student List</b></a> |
+        <a href="/ors/Course/"><b>Add Course</b></a> |
+        <a href="/ors/CourseList/"><b>Course List</b></a> |
+        <a href="/ors/Subject/"><b>Add Subject</b></a> |
+        <a href="/ors/SubjectList/"><b>Subject List</b></a>
+
+    {% elif request.session.user.role_name == "Student" %}
+
+        <a href="/ors/MarksheetList/"><b>Marksheet List</b></a> |
+        <a href="/ors/SubjectList/"><b>Subject List</b></a> |
+        <a href="/ors/CourseList/"><b>Course List</b></a> |
+        <a href="/ors/CollegeList/"><b>College List</b></a>
+
+    {% endif %}
+
+    <a href="/ors/ChangePassword/"><b>Change Password</b></a>
+    | <a href="/ors/MyProfile/"><b>My Profile</b></a>
+    | <a href="/ors/logout/"><b>Logout</b></a>
+
 {% else %}
-<h3>Hi, Guest</h3>
-<a href="/ors/welcome/"><b>Welcome</b></a> <b>|</b>
-<a href="/ors/signin/"><b>Login</b></a> <b>|</b>
-<a href="/ors/signup/"><b>Registration</b></a>
-{% endif %}
-<hr>
 
+    <h3>Hi, Guest</h3>
+
+    <a href="/ors/Welcome/"><b>Welcome</b></a> |
+    <a href="/ors/Login/"><b>Login</b></a> |
+    <a href="/ors/Registration/"><b>Registration</b></a>
+
+{% endif %}
+
+<hr>
 
 </body>
 </html>

@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Title</title>
+</head>
+<body>
+{% include 'header.html' %}
+<form method="POST">
+    {% csrf_token %}
+    <div align="center">
+        <h1>Faculty List</h1>
+    </div>
+    <div align="center">
+        <table>
+            <tr>
+                <th>First Name:</th>
+                <td><input type="text" name="firstName" placeholder="enter first name here"
+                           value="{{ form.first_name }}"></td>
+                <td><input type="submit" name="operation" value="search"></td>
+            </tr>
+        </table>
+    </div>
+    <br>
+    <table border="1%" width="100%">
+        <tr>
+            <th>S. No.</th>
+            <th>FirstName</th>
+            <th>LastName</th>
+            <th>Email</th>
+            <!--            <th>Password</th>-->
+            <th>Address</th>
+            <th>Gender</th>
+            <th>DOB</th>
+            <th>College</th>
+            <th>Subject</th>
+            <th>Course</th>
+            <th>Edit | Delete</th>
+        </tr>
+        {% for l in form.list %}
+        <tr align="center">
+            <td>{{ form.index|add:forloop.counter }}</td>
+            <td>{{ l.first_name }}</td>
+            <td>{{ l.last_name }}</td>
+            <td>{{ l.email }}</td>
+            <!--            <td>{{ l.password }}</td>-->
+            <td>{{ l.address }}</td>
+            <td>{{ l.gender }}</td>
+            <td>{{ l.dob }}</td>
+            <td>{{ l.college_name }}</td>
+            <td>{{ l.subject_name }}</td>
+            <td>{{ l.course_name }}</td>
+            <td><a href="/ors/Faculty/{{ l.id }}/">edit</a> | <a href="/ors/FacultyList/{{ l.id }}/">delete</a>
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+    <br>
+    <table style="width: 100%">
+        <tr>
+            <td style="width: 25%">
+                <input type="submit" name="operation" value="previous" {% if form.disable_previous %} disabled {% endif %}>
+            </td>
+            <td align="center" style="width: 50%"><b>Page : {{form.page_no}}</b></td>
+            <td style="width: 25%" align="right">
+                <input type="submit" name="operation" value="next" {% if form.disable_next %} disabled {% endif %}>
+            </td>
+        </tr>
+    </table>
+    <input type="hidden" name="pageNo" value="{{ form.page_no}} ">
+</form>
+</body>
+</html>

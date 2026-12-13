@@ -42,7 +42,7 @@
             </tr>
             <tr>
                 <th>Password:</th>
-                <td><input type="password" name="password" value="{{ form.password }}"></td>
+                <td><input type="text" name="password" value="{{ form.password }}"></td>
                 <td style="position: fixed;"><font color="red">{{ form.input_error.password }}</font></td>
             </tr>
             <tr>
@@ -56,14 +56,28 @@
                 <td style="position: fixed;"><font color="red">{{ form.input_error.address }}</font></td>
             </tr>
             <tr>
+                <th>Gender:</th>
+                <td>
+                    {{ preload_data.gender_select|safe }}
+                </td>
+                <td style="position: fixed; color: red;">{{ form.input_error.gender }}</td>
+            </tr>
+            <tr>
+                <th>Role:</th>
+                <td>
+                    {{ preload_data.role_select|safe }}
+                </td>
+                <td style="position: fixed; color: red;">{{ form.input_error.role_id }}</td>
+            </tr>
+            <tr>
                 <th></th>
                 <td>
                     {% if form.id > 0 %}
                     <input type="submit" name="operation" value="update">
-                    <input type="submit" name="operation" value="list">
+                    <button><a href="/ors/UserList/">list</a></button>
                     {% else %}
                     <input type="submit" name="operation" value="save">
-                    <input type="submit" name="operation" value="reset">
+                    <button><a href="/ors/User/">reset</a></button>
                     {% endif %}
                 </td>
             </tr>

@@ -17,12 +17,8 @@ Including another URLconf
 from django.contrib import admin
 from django.urls import path, include
 
-from . import views
-
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('test/', views.test_sos),
-    path('work/', views.test_work),
     path('ors/', include('ors.urls')),
     path('', include('ors.urls'))
 ]

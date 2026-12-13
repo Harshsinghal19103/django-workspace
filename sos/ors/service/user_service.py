@@ -1,153 +1,70 @@
-from django.db import connection
+from django.contrib.auth import login
+
+from .base_service import BaseService
+from ..dao.user_dao import UserDAO
+from ..mail.email_builder import EmailBuilder
+from ..mail.email_details import EmailDetails
+from ..mail.email_service import EmailService
+from ..models import User
 
 
-class UserService:
+class UserService(BaseService):
 
-    def next_pk(self):
-        pk = 0
-        cursor = connection.cursor()
-        sql = "select max(id) from sos_user"
-        cursor.execute(sql)
-        result = cursor.fetchall()
-        print(result)
-        for data in result:
-            if data[0] is not None:
-                pk = data[0]
-        connection.close()
-
-        return pk + 1
-
-    def add(self, data):
-        id = UserService.next_pk(self)
-        first_name = data['first_name']
-        last_name = data['last_name']
-        login_id = data['login_id']
-        password = data['password']
-        dob = data['dob']
-        address = data['address']
-
-        user_exist = self.find_by_login_id(login_id)
-
-        if len(user_exist) > 0:
-            raise Exception("Login ID already exist")
-
-        cursor = connection.cursor()
-        sql = "insert into sos_user values(%s, %s, %s, %s, %s, %s, %s)"
-        data = (id, first_name, last_name, login_id, password, dob, address)
-        cursor.execute(sql, data)
-        connection.commit()
-        connection.close()
-        print("Data inserted successfully")
-
-    def update(self, data):
-        id = data['id']
-        first_name = data['first_name']
-        last_name = data['last_name']
-        login_id = data['login_id']
-        password = data['password']
-        dob = data['dob']
-        address = data['address']
-
-        user_exist = self.find_by_login_id(login_id)
-
-        if len(user_exist) > 0 and user_exist[0].get('id') != id:
-            raise Exception('Login ID already exist')
-
-        cursor = connection.cursor()
-        sql = "update sos_user set first_name = %s, last_name = %s, login_id = %s, password = %s, dob = %s, address = %s where id = %s"
-        data = (first_name, last_name, login_id, password, dob, address, id)
-        cursor.execute(sql, data)
-        connection.commit()
-        connection.close()
-        print("Data updated successfully")
-
-    def delete(self, id):
-        cursor = connection.cursor()
-        sql = "delete from sos_user where id = %s"
-        data = (id,)
-        cursor.execute(sql, data)
-        connection.commit()
-        connection.close()
-        print("Data deleted successfully")
-
-    def get(self, id):
-        cursor = connection.cursor()
-        sql = "select * from sos_user where id = %s"
-        data = (id,)
-        cursor.execute(sql, data)
-        result = cursor.fetchall()
-        column_name = ("id", "first_name", "last_name", "login_id", "password", "dob", "address")
-        list = []
-        for x in result:
-            list.append({column_name[i]: x[i] for i, _ in enumerate(x)})
-        connection.close()
-        return list
-
-    def find_by_login_id(self, login_id):
-        cursor = connection.cursor()
-        sql = "select * from sos_user where login_id = %s"
-        data = (login_id,)
-        cursor.execute(sql, data)
-        result = cursor.fetchall()
-        column_name = ("id", "first_name", "last_name", "login_id", "password", "dob", "address")
-        list = []
-        for x in result:
-            list.append({column_name[i]: x[i] for i, _ in enumerate(x)})
-        connection.close()
-        return list
+    def get_dao(self):
+        return UserDAO()
 
     def authenticate(self, login_id, password):
-        cursor = connection.cursor()
-        sql = "select * from sos_user where login_id = %s and password = %s"
-        data = (login_id, password)
-        cursor.execute(sql, data)
-        result = cursor.fetchall()
-        column_name = ("id", "first_name", "last_name", "login_id", "password", "dob", "address")
-        list = []
-        for x in result:
-            list.append({column_name[i]: x[i] for i, _ in enumerate(x)})
-        connection.close()
-        return list
+        users = self.get_dao().find_by_unique_key('login_id', login_id)
 
-    def search(self, data):
-        id = data.get('id', 0)
-        first_name = data.get('first_name', '')
-        last_name = data.get('last_name', '')
-        login_id = data.get('login_id', '')
-        password = data.get('password', '')
-        dob = data.get('dob', 0)
-        address = data.get('address', '')
+        user = users.first()
 
-        page_no = data.get('page_no', 0)
-        page_size = data.get('page_size', 0)
+        if user and user.password == password:
+            return user
 
-        cursor = connection.cursor()
-        sql = "select * from sos_user where 1=1"
-        if id != 0:
-            sql += " and id = " + str(id)
-        if first_name != '':
-            sql += " and first_name like '" + first_name + "%'"
-        if last_name != '':
-            sql += " and last_name like '" + last_name + "%'"
-        if login_id != '':
-            sql += " and login_id like '" + login_id + "%'"
-        if password != '':
-            sql += " and password like '" + password + "%'"
-        if dob != 0:
-            sql += " and dob = " + str(dob)
-        if address != '':
-            sql += " and address like '" + address + "%'"
+        return None
 
-        if (page_size > 0):
-            page_no = (page_no - 1) * page_size
-            sql += " limit " + str(page_no) + ", " + str(page_size)
-        print('sql => ', sql)
-        cursor.execute(sql)
-        result = cursor.fetchall()
-        column_name = ("id", "first_name", "last_name", "login_id", "password", "dob", "address")
-        list = []
-        for x in result:
-            # print({column_name[i]: x[i] for i, _ in enumerate(x)})
-            list.append({column_name[i]: x[i] for i, _ in enumerate(x)})
-        connection.close()
-        return list
+    def forgot_password(self, login_id):
+        users = self.get_dao().find_by_unique_key('login_id', login_id)
+        user = users.first()
+
+        if user:
+            details = EmailDetails()
+            details.to = [user.login_id]
+            details.subject = 'Password Recovery Successfully !!'
+            details.text = EmailBuilder.forgot_password(user)
+
+            EmailService.send(details)
+
+            return user
+
+        return None
+
+    def change_password(self, user_id, old_password, new_password):
+        user = self.get(user_id)
+
+        if user:
+            if user.password == old_password:
+                user.password = new_password
+                self.save(user)
+
+                details = EmailDetails()
+                details.to = [user.login_id]
+                details.subject = 'Password Changed Successfully !!'
+                details.text = EmailBuilder.change_password(user)
+
+                EmailService.send(details)
+
+            else:
+                raise Exception('Old Password is Incorrect')
+        else:
+            raise Exception("Old Password is Incorrect")
+
+    def user_register(self,obj):
+        self.save(obj)
+
+        details = EmailDetails()
+        details.to = [obj.login_id]
+        details.subject = 'User Registartion Successfully !!'
+        details.text = EmailBuilder.sign_up(obj)
+
+        EmailService.send(details)
