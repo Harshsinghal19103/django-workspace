@@ -24,6 +24,7 @@ from .ctl.change_password_ctl import ChangePasswordCtl
 from .ctl.my_profile_ctl import MyProfileCtl
 
 
+
 def welcome(request):
     return render(request, 'welcome.html')
 
