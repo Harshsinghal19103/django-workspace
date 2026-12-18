@@ -1,0 +1,1128 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>ORS - Online Result System</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+
+        /* ================= GLOBAL ================= */
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Poppins', Arial, Helvetica, sans-serif;
+            background: #ffffff;
+        }
+
+
+        /* ================= HEADER BAND ================= */
+
+        .site-header {
+            position: relative;
+            z-index: 1000;
+            width: 100%;
+            display: flow-root; /* keeps the nav's 14px margins inside the band (stops the white strips) */
+            margin-bottom: -1px; /* overlap the next section so no hairline gap can show */
+
+            /* fades from deep night into the hero's top colour, so there is no seam */
+            background:
+                radial-gradient(ellipse at 15% 0%, rgba(114, 202, 255, 0.18), transparent 55%),
+                radial-gradient(ellipse at 85% 0%, rgba(255, 196, 107, 0.12), transparent 50%),
+                linear-gradient(180deg, #0b1626 0%, #162347 55%, #1f2c5c 100%);
+        }
+
+
+
+        /* ================= PILL NAV ================= */
+
+        .pill-nav {
+            --nav-bg: rgba(40, 62, 105, 0.55);
+            --pill-bg: rgba(139, 220, 255, 0.08);
+            --active-bg: #d8f5ff;
+            --active-text: #0b1626;
+            --accent: #72caff;
+
+            width: calc(100% - 32px);
+            max-width: 1500px;
+            min-height: 66px;
+
+            margin: 14px auto;
+            padding: 9px 13px;
+
+            display: flex;
+            align-items: center;
+            gap: 14px;
+
+            background: var(--nav-bg);
+            border: 1px solid rgba(139, 220, 255, 0.28);
+            border-radius: 50px;
+
+            box-shadow:
+                0 15px 35px rgba(0,0,0,0.35),
+                0 0 24px rgba(114, 202, 255, 0.12),
+                inset 0 1px 0 rgba(216, 245, 255, 0.12);
+
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+
+            position: relative;
+            z-index: 1000;
+        }
+
+
+        /* ================= LOGO ================= */
+
+        .pill-logo {
+            flex-shrink: 0;
+
+            width: 46px;
+            height: 46px;
+
+            display: flex;
+            justify-content: center;
+            align-items: center;
+
+            background: linear-gradient(135deg, #8bdcff, #d8f5ff);
+
+            color: #0b1626;
+            font-size: 20px;
+            font-weight: 900;
+
+            border-radius: 50%;
+            text-decoration: none;
+
+            box-shadow: 0 0 18px rgba(114, 202, 255, 0.45);
+
+            transition: transform 0.6s;
+        }
+
+        .pill-logo:hover {
+            transform: rotate(360deg);
+        }
+
+        .brand-text {
+            flex-shrink: 0;
+            color: #d8f5ff;
+            line-height: 1.15;
+            margin-right: 7px;
+        }
+
+        .brand-text strong {
+            font-size: 19px;
+            letter-spacing: 1px;
+        }
+
+        .brand-text small {
+            display: block;
+            font-size: 9px;
+            color: #8bdcff;
+            letter-spacing: 1.1px;
+            margin-top: 4px;
+        }
+
+
+        /* ================= NAV ITEMS ================= */
+
+        .pill-menu {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex: 1;
+
+            gap: 4px;
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .pill-item {
+            position: relative;
+            flex-shrink: 0;
+        }
+
+        .pill-link {
+            position: relative;
+
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+
+            padding: 12px 15px;
+
+            color: rgba(216, 245, 255, 0.78);
+
+            background: var(--pill-bg);
+            border: 1px solid transparent;
+            border-radius: 50px;
+
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 500;
+            font-family: inherit;
+
+            white-space: nowrap;
+            cursor: pointer;
+
+            overflow: hidden;
+            isolation: isolate;
+
+            transition:
+                color 0.3s,
+                background 0.3s,
+                transform 0.3s,
+                border-color 0.3s;
+        }
+
+        .pill-link::before {
+            content: "";
+
+            position: absolute;
+            inset: 0;
+            z-index: -1;
+
+            background: var(--active-bg);
+            border-radius: inherit;
+
+            transform: translateY(105%);
+            transition: transform 0.38s cubic-bezier(.22,1,.36,1);
+        }
+
+        .pill-item:hover > .pill-link::before,
+        .pill-item.open > .pill-link::before,
+        .pill-link.active::before {
+            transform: translateY(0);
+        }
+
+        .pill-item:hover > .pill-link,
+        .pill-item.open > .pill-link,
+        .pill-link.active {
+            color: var(--active-text);
+        }
+
+        .pill-link:hover {
+            transform: translateY(-1px);
+        }
+
+        .pill-icon {
+            font-size: 15px;
+        }
+
+        .pill-arrow {
+            font-size: 10px;
+            transition: transform 0.3s;
+        }
+
+        .pill-item.open .pill-arrow {
+            transform: rotate(180deg);
+        }
+
+
+        /* ================= DROPDOWN ================= */
+
+        .pill-dropdown {
+            position: absolute;
+            top: calc(100% + 13px);
+            left: 0;
+
+            min-width: 190px;
+            padding: 7px;
+
+            background: rgba(11, 22, 38, 0.95);
+            border: 1px solid rgba(139, 220, 255, 0.28);
+            border-radius: 17px;
+
+            box-shadow:
+                0 15px 35px rgba(0,0,0,0.4),
+                0 0 20px rgba(114, 202, 255, 0.1);
+
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+
+            transform: translateY(-9px) scale(0.96);
+            transform-origin: top left;
+
+            transition:
+                opacity 0.25s,
+                transform 0.3s,
+                visibility 0.25s;
+
+            z-index: 1002;
+        }
+
+        .pill-item.open .pill-dropdown {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+            transform: translateY(0) scale(1);
+        }
+
+        .pill-dropdown a {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+
+            padding: 12px 13px;
+
+            border-radius: 10px;
+
+            color: #c5eaff;
+            font-size: 13px;
+            font-weight: 500;
+
+            text-decoration: none;
+            transition: 0.25s;
+        }
+
+        .pill-dropdown a:hover,
+        .pill-dropdown a.current {
+            background: rgba(114, 202, 255, 0.16);
+            color: #ffffff;
+            padding-left: 18px;
+        }
+
+        .dropdown-symbol {
+            font-size: 15px;
+            color: #72caff;
+        }
+
+        .dropdown-divider {
+            height: 1px;
+            margin: 5px 8px;
+            background: rgba(139, 220, 255, 0.2);
+        }
+
+
+        /* ================= ACCOUNT ================= */
+
+        .account-item {
+            margin-left: auto;
+        }
+
+        .account-item > .pill-link {
+            border: 1px solid rgba(139, 220, 255, 0.35);
+        }
+
+        .account-item .pill-dropdown {
+            left: auto;
+            right: 0;
+        }
+
+        .account-avatar {
+            width: 23px;
+            height: 23px;
+
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+
+            background: linear-gradient(135deg, #72caff, #ffc46b);
+            color: #0b1626;
+
+            border-radius: 50%;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+
+        /* ================= MOBILE TOGGLE ================= */
+
+        .mobile-toggle {
+            display: none;
+
+            width: 42px;
+            height: 42px;
+
+            border: 1px solid rgba(139, 220, 255, 0.35);
+            border-radius: 50%;
+
+            background: rgba(139, 220, 255, 0.1);
+            cursor: pointer;
+
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .mobile-toggle span {
+            width: 17px;
+            height: 2px;
+            background: #d8f5ff;
+            border-radius: 5px;
+            transition: 0.3s;
+        }
+
+        .mobile-toggle.active span:first-child {
+            transform: translateY(3.5px) rotate(45deg);
+        }
+
+        .mobile-toggle.active span:last-child {
+            transform: translateY(-3.5px) rotate(-45deg);
+        }
+
+
+        /* ================= RESPONSIVE ================= */
+
+        @media (max-width: 1100px) {
+
+            .pill-nav {
+                border-radius: 25px;
+                flex-wrap: wrap;
+            }
+
+            .mobile-toggle {
+                display: flex;
+                margin-left: auto;
+            }
+
+            .pill-menu {
+                display: none;
+
+                width: 100%;
+                flex: 0 0 100%;
+
+                flex-direction: column;
+                align-items: stretch;
+
+                gap: 7px;
+                padding: 10px 2px 5px;
+            }
+
+            .pill-nav.mobile-open .pill-menu {
+                display: flex;
+            }
+
+            .pill-item {
+                width: 100%;
+            }
+
+            .pill-link {
+                width: 100%;
+                justify-content: flex-start;
+                border-radius: 14px;
+            }
+
+            .pill-arrow {
+                margin-left: auto;
+            }
+
+            .pill-dropdown {
+                position: static;
+                display: none;
+
+                width: 100%;
+                margin-top: 6px;
+
+                opacity: 1;
+                visibility: visible;
+                pointer-events: auto;
+
+                transform: none;
+                box-shadow: none;
+                border-radius: 13px;
+            }
+
+            .pill-item.open .pill-dropdown {
+                display: block;
+            }
+
+            .account-item {
+                margin-left: 0;
+            }
+
+            .account-item .pill-dropdown {
+                left: 0;
+                right: auto;
+            }
+
+        }
+
+        @media (max-width: 480px) {
+
+            .pill-nav {
+                width: calc(100% - 20px);
+                margin: 10px auto;
+                padding: 9px;
+            }
+
+            .brand-text strong {
+                font-size: 17px;
+            }
+
+            .brand-text small {
+                font-size: 8px;
+            }
+
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .pill-nav *,
+            .pill-nav *::before {
+                transition-duration: 0.01ms !important;
+            }
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+
+<!-- ================= PILL NAV START ================= -->
+
+<header class="site-header">
+
+<nav class="pill-nav" id="pillNav" aria-label="Main navigation">
+
+    <!-- LOGO -->
+
+    <a href="/ors/Welcome/" class="pill-logo" aria-label="ORS Home">
+        O
+    </a>
+
+    <div class="brand-text">
+        <strong>ORS</strong>
+        <small>ONLINE RESULT SYSTEM</small>
+    </div>
+
+
+    <!-- MOBILE MENU BUTTON -->
+
+    <button class="mobile-toggle"
+            id="mobileToggle"
+            type="button"
+            aria-label="Toggle navigation"
+            aria-expanded="false">
+
+        <span></span>
+        <span></span>
+
+    </button>
+
+
+    <!-- NAVIGATION ITEMS -->
+
+    <ul class="pill-menu">
+
+
+        {% if request.session.user %}
+
+
+        <!-- =============== ADMIN =============== -->
+
+        {% if request.session.user.role_name == "Admin" %}
+
+
+        <!-- USER -->
+
+        <li class="pill-item">
+
+            <button class="pill-link {% if request.path == '/ors/User/' or request.path == '/ors/UserList/' %}active{% endif %}"
+                    type="button">
+                <span class="pill-icon">♙</span>
+                User
+                <span class="pill-arrow">▾</span>
+            </button>
+
+            <div class="pill-dropdown">
+
+                <a href="/ors/User/" class="{% if request.path == '/ors/User/' %}current{% endif %}">
+                    <span class="dropdown-symbol">＋</span>
+                    Add User
+                </a>
+
+                <a href="/ors/UserList/" class="{% if request.path == '/ors/UserList/' %}current{% endif %}">
+                    <span class="dropdown-symbol">▤</span>
+                    User List
+                </a>
+
+            </div>
+
+        </li>
+
+
+        <!-- ROLE -->
+
+        <li class="pill-item">
+
+            <button class="pill-link {% if request.path == '/ors/Role/' or request.path == '/ors/RoleList/' %}active{% endif %}"
+                    type="button">
+                <span class="pill-icon">♜</span>
+                Role
+                <span class="pill-arrow">▾</span>
+            </button>
+
+            <div class="pill-dropdown">
+
+                <a href="/ors/Role/" class="{% if request.path == '/ors/Role/' %}current{% endif %}">
+                    <span class="dropdown-symbol">＋</span>
+                    Add Role
+                </a>
+
+                <a href="/ors/RoleList/" class="{% if request.path == '/ors/RoleList/' %}current{% endif %}">
+                    <span class="dropdown-symbol">▤</span>
+                    Role List
+                </a>
+
+            </div>
+
+        </li>
+
+
+        <!-- COLLEGE -->
+
+        <li class="pill-item">
+
+            <button class="pill-link {% if request.path == '/ors/College/' or request.path == '/ors/CollegeList/' %}active{% endif %}"
+                    type="button">
+                <span class="pill-icon">⌂</span>
+                College
+                <span class="pill-arrow">▾</span>
+            </button>
+
+            <div class="pill-dropdown">
+
+                <a href="/ors/College/">
+                    <span class="dropdown-symbol">＋</span>
+                    Add College
+                </a>
+
+                <a href="/ors/CollegeList/">
+                    <span class="dropdown-symbol">▤</span>
+                    College List
+                </a>
+
+            </div>
+
+        </li>
+
+
+        <!-- STUDENT -->
+
+        <li class="pill-item">
+
+            <button class="pill-link {% if request.path == '/ors/Student/' or request.path == '/ors/StudentList/' %}active{% endif %}"
+                    type="button">
+                <span class="pill-icon">♙</span>
+                Student
+                <span class="pill-arrow">▾</span>
+            </button>
+
+            <div class="pill-dropdown">
+
+                <a href="/ors/Student/">
+                    <span class="dropdown-symbol">＋</span>
+                    Add Student
+                </a>
+
+                <a href="/ors/StudentList/">
+                    <span class="dropdown-symbol">▤</span>
+                    Student List
+                </a>
+
+            </div>
+
+        </li>
+
+
+        <!-- COURSE -->
+
+        <li class="pill-item">
+
+            <button class="pill-link {% if request.path == '/ors/Course/' or request.path == '/ors/CourseList/' %}active{% endif %}"
+                    type="button">
+                <span class="pill-icon">▣</span>
+                Course
+                <span class="pill-arrow">▾</span>
+            </button>
+
+            <div class="pill-dropdown">
+
+                <a href="/ors/Course/">
+                    <span class="dropdown-symbol">＋</span>
+                    Add Course
+                </a>
+
+                <a href="/ors/CourseList/">
+                    <span class="dropdown-symbol">▤</span>
+                    Course List
+                </a>
+
+            </div>
+
+        </li>
+
+
+        <!-- SUBJECT -->
+
+        <li class="pill-item">
+
+            <button class="pill-link {% if request.path == '/ors/Subject/' or request.path == '/ors/SubjectList/' %}active{% endif %}"
+                    type="button">
+                <span class="pill-icon">▧</span>
+                Subject
+                <span class="pill-arrow">▾</span>
+            </button>
+
+            <div class="pill-dropdown">
+
+                <a href="/ors/Subject/">
+                    <span class="dropdown-symbol">＋</span>
+                    Add Subject
+                </a>
+
+                <a href="/ors/SubjectList/">
+                    <span class="dropdown-symbol">▤</span>
+                    Subject List
+                </a>
+
+            </div>
+
+        </li>
+
+
+        <!-- FACULTY -->
+
+        <li class="pill-item">
+
+            <button class="pill-link {% if request.path == '/ors/Faculty/' or request.path == '/ors/FacultyList/' %}active{% endif %}"
+                    type="button">
+                <span class="pill-icon">♙</span>
+                Faculty
+                <span class="pill-arrow">▾</span>
+            </button>
+
+            <div class="pill-dropdown">
+
+                <a href="/ors/Faculty/">
+                    <span class="dropdown-symbol">＋</span>
+                    Add Faculty
+                </a>
+
+                <a href="/ors/FacultyList/">
+                    <span class="dropdown-symbol">▤</span>
+                    Faculty List
+                </a>
+
+            </div>
+
+        </li>
+
+
+        <!-- MARKSHEET -->
+
+        <li class="pill-item">
+
+            <button class="pill-link {% if request.path == '/ors/Marksheet/' or request.path == '/ors/MarksheetList/' %}active{% endif %}"
+                    type="button">
+                <span class="pill-icon">▤</span>
+                Marksheet
+                <span class="pill-arrow">▾</span>
+            </button>
+
+            <div class="pill-dropdown">
+
+                <a href="/ors/Marksheet/">
+                    <span class="dropdown-symbol">＋</span>
+                    Add Marksheet
+                </a>
+
+                <a href="/ors/MarksheetList/">
+                    <span class="dropdown-symbol">▤</span>
+                    Marksheet List
+                </a>
+
+            </div>
+
+        </li>
+
+
+        <!-- =============== COLLEGE =============== -->
+
+        {% elif request.session.user.role_name == "College" %}
+
+
+        <!-- COURSE -->
+
+        <li class="pill-item">
+            <button class="pill-link" type="button">
+                Course <span class="pill-arrow">▾</span>
+            </button>
+            <div class="pill-dropdown">
+                <a href="/ors/Course/">＋ Add Course</a>
+                <a href="/ors/CourseList/">▤ Course List</a>
+            </div>
+        </li>
+
+
+        <!-- FACULTY -->
+
+        <li class="pill-item">
+            <button class="pill-link" type="button">
+                Faculty <span class="pill-arrow">▾</span>
+            </button>
+            <div class="pill-dropdown">
+                <a href="/ors/Faculty/">＋ Add Faculty</a>
+                <a href="/ors/FacultyList/">▤ Faculty List</a>
+            </div>
+        </li>
+
+
+        <!-- STUDENT -->
+
+        <li class="pill-item">
+            <button class="pill-link" type="button">
+                Student <span class="pill-arrow">▾</span>
+            </button>
+            <div class="pill-dropdown">
+                <a href="/ors/Student/">＋ Add Student</a>
+                <a href="/ors/StudentList/">▤ Student List</a>
+            </div>
+        </li>
+
+
+        <!-- SUBJECT -->
+
+        <li class="pill-item">
+            <button class="pill-link" type="button">
+                Subject <span class="pill-arrow">▾</span>
+            </button>
+            <div class="pill-dropdown">
+                <a href="/ors/Subject/">＋ Add Subject</a>
+                <a href="/ors/SubjectList/">▤ Subject List</a>
+            </div>
+        </li>
+
+
+        <!-- =============== FACULTY =============== -->
+
+        {% elif request.session.user.role_name == "Faculty" %}
+
+
+        <li class="pill-item">
+            <button class="pill-link" type="button">
+                Course <span class="pill-arrow">▾</span>
+            </button>
+            <div class="pill-dropdown">
+                <a href="/ors/Course/">＋ Add Course</a>
+                <a href="/ors/CourseList/">▤ Course List</a>
+            </div>
+        </li>
+
+
+        <li class="pill-item">
+            <button class="pill-link" type="button">
+                Marksheet <span class="pill-arrow">▾</span>
+            </button>
+            <div class="pill-dropdown">
+                <a href="/ors/Marksheet/">＋ Add Marksheet</a>
+                <a href="/ors/MarksheetList/">▤ Marksheet List</a>
+            </div>
+        </li>
+
+
+        <li class="pill-item">
+            <button class="pill-link" type="button">
+                Student <span class="pill-arrow">▾</span>
+            </button>
+            <div class="pill-dropdown">
+                <a href="/ors/Student/">＋ Add Student</a>
+                <a href="/ors/StudentList/">▤ Student List</a>
+            </div>
+        </li>
+
+
+        <li class="pill-item">
+            <button class="pill-link" type="button">
+                Subject <span class="pill-arrow">▾</span>
+            </button>
+            <div class="pill-dropdown">
+                <a href="/ors/Subject/">＋ Add Subject</a>
+                <a href="/ors/SubjectList/">▤ Subject List</a>
+            </div>
+        </li>
+
+
+        <!-- =============== STUDENT =============== -->
+
+        {% elif request.session.user.role_name == "Student" %}
+
+
+        <li class="pill-item">
+            <button class="pill-link" type="button">
+                Course <span class="pill-arrow">▾</span>
+            </button>
+            <div class="pill-dropdown">
+                <a href="/ors/Course/">＋ Add Course</a>
+                <a href="/ors/CourseList/">▤ Course List</a>
+            </div>
+        </li>
+
+
+        <li class="pill-item">
+            <button class="pill-link" type="button">
+                Marksheet <span class="pill-arrow">▾</span>
+            </button>
+            <div class="pill-dropdown">
+                <a href="/ors/Marksheet/">＋ Add Marksheet</a>
+                <a href="/ors/MarksheetList/">▤ Marksheet List</a>
+            </div>
+        </li>
+
+
+        <li class="pill-item">
+            <button class="pill-link" type="button">
+                Subject <span class="pill-arrow">▾</span>
+            </button>
+            <div class="pill-dropdown">
+                <a href="/ors/Subject/">＋ Add Subject</a>
+                <a href="/ors/SubjectList/">▤ Subject List</a>
+            </div>
+        </li>
+
+
+        {% endif %}
+
+
+        <!-- =============== ACCOUNT =============== -->
+
+        <li class="pill-item account-item">
+
+            <button class="pill-link" type="button">
+
+                <span class="account-avatar">
+                    {{ request.session.user.first_name|slice:":1"|upper }}
+                </span>
+
+                Account
+
+                <span class="pill-arrow">▾</span>
+
+            </button>
+
+            <div class="pill-dropdown">
+
+                <a href="/ors/MyProfile/">
+                    <span class="dropdown-symbol">♙</span>
+                    My Profile
+                </a>
+
+                <a href="/ors/ChangePassword/">
+                    <span class="dropdown-symbol">⚙</span>
+                    Change Password
+                </a>
+
+                <div class="dropdown-divider"></div>
+
+                <a href="/ors/logout/">
+                    <span class="dropdown-symbol">↪</span>
+                    Logout
+                </a>
+
+            </div>
+
+        </li>
+
+
+        {% else %}
+
+
+        <!-- =============== GUEST =============== -->
+
+        <li class="pill-item">
+            <a class="pill-link" href="/ors/Welcome/">
+                Home
+            </a>
+        </li>
+
+        <li class="pill-item">
+            <a class="pill-link" href="/ors/Login/">
+                Login
+            </a>
+        </li>
+
+        <li class="pill-item">
+            <a class="pill-link" href="/ors/Registration/">
+                Registration
+            </a>
+        </li>
+
+
+        {% endif %}
+
+    </ul>
+
+</nav>
+
+</header>
+
+<!-- ================= PILL NAV END ================= -->
+
+
+<!-- ================= YOUR EXISTING PAGE CONTENT ================= -->
+
+<div class="page-content">
+
+    <!--
+        KEEP YOUR EXISTING CONTENT HERE.
+
+        Role List
+        Search Form
+        Tables
+        Edit / Delete
+        Pagination
+
+        No changes required.
+    -->
+
+</div>
+
+
+<!-- ================= JAVASCRIPT ================= -->
+
+<script>
+
+    const pillNav = document.getElementById("pillNav");
+    const mobileToggle = document.getElementById("mobileToggle");
+
+    const pillItems = document.querySelectorAll(".pill-item");
+
+
+    // OPEN / CLOSE DROPDOWNS
+
+    pillItems.forEach(function(item) {
+
+        const button = item.querySelector(".pill-link");
+
+        const dropdown = item.querySelector(".pill-dropdown");
+
+        if (!button || !dropdown) return;
+
+        button.addEventListener("click", function(event) {
+
+            event.stopPropagation();
+
+            const wasOpen = item.classList.contains("open");
+
+            // Close all other dropdowns
+
+            pillItems.forEach(function(other) {
+                other.classList.remove("open");
+
+                const otherButton = other.querySelector(".pill-link");
+                if (otherButton) {
+                    otherButton.setAttribute("aria-expanded", "false");
+                }
+            });
+
+            // Toggle selected dropdown
+
+            if (!wasOpen) {
+                item.classList.add("open");
+                button.setAttribute("aria-expanded", "true");
+            }
+
+        });
+
+    });
+
+
+    // CLOSE WHEN CLICKING OUTSIDE
+
+    document.addEventListener("click", function(event) {
+
+        if (!event.target.closest(".pill-nav")) {
+
+            pillItems.forEach(function(item) {
+                item.classList.remove("open");
+
+                const button = item.querySelector(".pill-link");
+                if (button) {
+                    button.setAttribute("aria-expanded", "false");
+                }
+            });
+
+        }
+
+    });
+
+
+    // MOBILE MENU
+
+    if (mobileToggle) {
+
+        mobileToggle.addEventListener("click", function() {
+
+            const isOpen = pillNav.classList.toggle("mobile-open");
+
+            mobileToggle.classList.toggle("active", isOpen);
+
+            mobileToggle.setAttribute("aria-expanded", isOpen);
+
+        });
+
+    }
+
+
+    // CLOSE MENU AFTER NAVIGATION
+
+    document.querySelectorAll(".pill-dropdown a").forEach(function(link) {
+
+        link.addEventListener("click", function() {
+
+            pillItems.forEach(function(item) {
+                item.classList.remove("open");
+            });
+
+            pillNav.classList.remove("mobile-open");
+
+            if (mobileToggle) {
+                mobileToggle.classList.remove("active");
+                mobileToggle.setAttribute("aria-expanded", "false");
+            }
+
+        });
+
+    });
+
+
+    // ESCAPE KEY
+
+    document.addEventListener("keydown", function(event) {
+
+        if (event.key === "Escape") {
+
+            pillItems.forEach(function(item) {
+                item.classList.remove("open");
+            });
+
+            pillNav.classList.remove("mobile-open");
+
+            if (mobileToggle) {
+                mobileToggle.classList.remove("active");
+                mobileToggle.setAttribute("aria-expanded", "false");
+            }
+
+        }
+
+    });
+
+</script>
+
+</body>
+</html>

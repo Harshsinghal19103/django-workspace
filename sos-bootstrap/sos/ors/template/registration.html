@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Create Account</title>
+    <style>
+        body {
+            background: #f5f7fb;
+        }
+
+        .registration-shell {
+            max-width: 1000px;
+            min-height: 540px;
+            margin: 32px auto;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            overflow: hidden;
+            border: 0;
+            border-radius: 20px;
+            background: #fff;
+            box-shadow: 0 24px 55px rgba(26, 34, 69, 0.14);
+        }
+
+        .registration-form-side {
+            display: flex;
+            align-items: center;
+            padding: 42px 54px;
+            background: #fff;
+            color: #171922;
+        }
+
+        .registration-form-wrap {
+            width: 100%;
+        }
+
+        .registration-form-side h1 {
+            color: #17162e;
+            font-size: 34px;
+        }
+
+        .registration-form-side h1 {
+            margin: 0 0 18px;
+            color: #17162e;
+            font-size: 34px;
+            line-height: 1.2;
+        }
+
+        .form-intro {
+            margin: 0 0 22px;
+            color: #707684;
+            font-size: 13px;
+        }
+
+        .registration-form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px 16px;
+        }
+
+        .registration-field.full {
+            grid-column: 1 / -1;
+        }
+
+        .registration-field label {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 12px;
+            font-weight: 700;
+            color: #31343d;
+        }
+
+        .registration-field input,
+        .registration-field textarea,
+        .registration-field select {
+            width: 100%;
+            min-height: 44px;
+            box-sizing: border-box;
+            border: 1px solid #dfe3ea;
+            border-radius: 10px;
+            background: #fff;
+            color: #171922;
+            padding: 10px 12px;
+            outline: none;
+        }
+
+        .registration-field textarea {
+            min-height: 82px;
+            resize: vertical;
+        }
+
+        .registration-field input:focus,
+        .registration-field textarea:focus,
+        .registration-field select:focus {
+            border-color: #6d7cff;
+            box-shadow: 0 0 0 3px rgba(109, 124, 255, 0.12);
+        }
+
+        .validation-text {
+            min-height: 15px;
+            margin-top: 4px;
+            color: #c62828;
+            font-size: 11px;
+        }
+
+        .registration-actions {
+            grid-column: 1 / -1;
+            margin-top: 4px;
+        }
+
+        .create-account-button {
+            width: 100%;
+            min-height: 48px;
+            border: 0;
+            border-radius: 9px;
+            background: #2fbd83;
+            color: #fff;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .create-account-button:hover {
+            background: #28a978;
+        }
+
+        .login-link {
+            display: block;
+            margin-top: 12px;
+            color: #2563eb;
+            font-size: 12px;
+            font-weight: 600;
+            text-align: center;
+            text-decoration: none;
+        }
+
+        .login-link:hover {
+            color: #1d4ed8;
+            text-decoration: underline;
+        }
+
+        .registration-preview {
+            position: relative;
+            min-width: 0;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            text-align: center;
+            padding: 46px 44px;
+            background:
+                radial-gradient(circle at 72% 18%, rgba(72, 218, 229, 0.42), transparent 22%),
+                radial-gradient(circle at 15% 70%, rgba(39, 143, 230, 0.50), transparent 32%),
+                linear-gradient(145deg, #243b7e 0%, #15174f 58%, #17144f 100%);
+            color: #fff;
+        }
+
+        .registration-preview::before,
+        .registration-preview::after {
+            content: "";
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(2px);
+        }
+
+        .registration-preview::before {
+            width: 320px;
+            height: 320px;
+            top: -110px;
+            left: -95px;
+            background: rgba(65, 178, 216, 0.45);
+            transform: rotate(28deg);
+        }
+
+        .registration-preview::after {
+            width: 260px;
+            height: 260px;
+            right: -120px;
+            bottom: -80px;
+            background: rgba(87, 72, 201, 0.48);
+        }
+
+        .login-visual-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .registration-preview h2 {
+            margin: 0 0 12px;
+            font-size: 44px;
+            line-height: 1.05;
+        }
+
+        .registration-preview h2 span {
+            color: #55d9c5;
+        }
+
+        .registration-preview p {
+            max-width: 350px;
+            margin: 0 auto;
+            color: rgba(255,255,255,0.82);
+            line-height: 1.55;
+        }
+
+        @media (max-width: 900px) {
+            .registration-shell {
+                grid-template-columns: 1fr;
+                max-width: 560px;
+            }
+
+            .registration-preview {
+                display: none;
+            }
+        }
+
+        @media (max-width: 575px) {
+            .registration-shell {
+                margin: 10px;
+                border-radius: 12px;
+            }
+
+            .registration-form-side {
+                margin: 10px;
+                padding: 24px 18px;
+            }
+
+            .registration-form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .registration-field.full,
+            .registration-actions {
+                grid-column: 1;
+            }
+        }
+
+
+        /* ===== Fit-to-screen layout (desktop / tablet): no page scrollbar ===== */
+        @media (min-width: 901px) {
+            main.container-fluid { padding-top: 10px; padding-bottom: 0; }
+            .registration-shell { margin: 0 auto; height: calc(100vh - 192px); min-height: 430px; }
+            .registration-preview { padding: 24px 40px; }
+            .registration-preview h2 { font-size: clamp(30px, 5vh, 44px); }
+            .registration-form-side { padding: clamp(14px, 2.5vh, 42px) clamp(24px, 4vw, 54px); }
+            .registration-form-side h1 { margin: 0 0 clamp(4px, 1vh, 18px); font-size: clamp(22px, 3.8vh, 34px); }
+            .form-intro { margin: 0 0 clamp(6px, 1.6vh, 22px); font-size: clamp(11px, 1.6vh, 13px); }
+            .registration-form-wrap p[class*="text-"] { margin: 0 0 4px !important; }
+            .registration-form-wrap p:empty { display: none; }
+            .registration-form-grid { gap: clamp(2px, 0.8vh, 14px) 16px; }
+            /* Address and Gender share a row (Login stays full width) */
+            .registration-form-grid > .registration-field.full:nth-child(n+4) { grid-column: auto; }
+            .registration-field label { margin-bottom: clamp(2px, 0.5vh, 6px); font-size: clamp(11px, 1.5vh, 12px); }
+            .registration-field input, .registration-field select { min-height: clamp(32px, 4.8vh, 44px); padding: 6px 12px; }
+            .registration-field textarea { min-height: clamp(40px, 7vh, 82px); height: clamp(40px, 7vh, 82px); padding: 6px 12px; resize: none; }
+            .validation-text { min-height: clamp(10px, 1.6vh, 15px); margin-top: 2px; font-size: clamp(10px, 1.4vh, 11px); }
+            .registration-actions { margin-top: 2px; }
+            .create-account-button { min-height: clamp(34px, 5vh, 48px); }
+            .login-link { margin-top: clamp(4px, 1vh, 12px); }
+        }
+
+
+        /* ===== Success (green) / error (red) message colours =====
+           Defined here so they work even when Bootstrap is not loaded on this page */
+        p.text-success, p.text-danger { display: block; margin: 0 0 12px; padding: 6px 14px; border: 1px solid; border-radius: 10px; font-size: 13px; font-weight: 600; line-height: 1.4; }
+        p.text-success { color: #1b7f52 !important; background: #e8f7ef; border-color: #bfe8d2; }
+        p.text-danger { color: #c62828 !important; background: #fdecea; border-color: #f5c2c0; }
+        p.text-success:empty, p.text-danger:empty { display: none !important; }
+        .text-danger { color: #c62828 !important; }
+    </style>
+</head>
+<body>
+{% include 'header.html' %}
+<form method="post">
+    {% csrf_token %}
+    <main class="container-fluid px-3">
+        <div class="registration-shell">
+            <aside class="registration-preview" aria-label="Registration visual">
+                <div class="login-visual-content">
+                    <h2>Join <span>ORS</span></h2>
+                    <p>Create your account to access results, courses and student records.</p>
+                </div>
+            </aside>
+
+            <section class="registration-form-side">
+                <div class="registration-form-wrap">
+                    <h1>Create your account</h1>
+                    <p class="form-intro">Complete the details below to create your registration.</p>
+
+                    {% if form.error %}
+                    <p class="text-danger mb-2">{{ form.message }}</p>
+                    {% else %}
+                    <p class="text-success mb-2">{{ form.message }}</p>
+                    {% endif %}
+
+                    <div class="registration-form-grid">
+                        <div class="registration-field">
+                            <label for="firstName">First name</label>
+                            <input type="text" id="firstName" name="firstName" value="{{form.first_name}}" placeholder="First name">
+                            <div class="validation-text">{{ form.input_error.first_name }}</div>
+                        </div>
+                        <div class="registration-field">
+                            <label for="lastName">Last name</label>
+                            <input type="text" id="lastName" name="lastName" value="{{form.last_name}}" placeholder="Last name">
+                            <div class="validation-text">{{ form.input_error.last_name }}</div>
+                        </div>
+                        <div class="registration-field full">
+                            <label for="loginId">Login</label>
+                            <input type="text" id="loginId" name="loginId" value="{{form.login_id}}" placeholder="Enter login id">
+                            <div class="validation-text">{{ form.input_error.login_id }}</div>
+                        </div>
+                        <div class="registration-field">
+                            <label for="password">Password</label>
+                            <input type="password" id="password" name="password" value="{{form.password}}" placeholder="Enter password">
+                            <div class="validation-text">{{ form.input_error.password }}</div>
+                        </div>
+                        <div class="registration-field">
+                            <label for="dob">DOB</label>
+                            <input type="date" id="dob" name="dob" value="{{form.dob}}">
+                            <div class="validation-text">{{ form.input_error.dob }}</div>
+                        </div>
+                        <div class="registration-field full">
+                            <label for="address">Address</label>
+                            <textarea id="address" name="address" placeholder="Enter address">{{form.address}}</textarea>
+                            <div class="validation-text">{{ form.input_error.address }}</div>
+                        </div>
+                        <div class="registration-field full">
+                            <label for="gender">Gender</label>
+                            {{ preload_data.gender_select|safe }}
+                            <div class="validation-text">{{ form.input_error.gender }}</div>
+                        </div>
+                        <div class="registration-actions">
+                            <input class="create-account-button" type="submit" value="Create account">
+                            <a class="login-link" href="/ors/Login/">Already have an account? Sign in</a>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+</form>
+
+{% include 'footer.html' %}
+</body>
+</html>

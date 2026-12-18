@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Title</title>
+    <!-- Remove the next line if Bootstrap is already loaded for this page elsewhere -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        /* Same look as the User (add/update) page: white rounded card,
+           navy gradient banner, green action buttons */
+        .user-list-card {
+            width: 100%;
+            max-width: 1300px;
+            margin: 32px auto;
+            border-radius: 20px;
+            background: #fff;
+            box-shadow: 0 24px 55px rgba(26,34,69,0.14);
+            color: #17162e;
+            overflow: hidden;
+        }
+
+        /* Leave room for the fixed footer pill so Previous / Next are never hidden behind it */
+        main.container-fluid {
+            padding-bottom: 120px;
+        }
+
+        /* ---------- Banner + search ---------- */
+        .user-list-card .search-panel {
+            position: relative;
+            padding: 2rem 2rem 1.75rem;
+            color: #fff;
+            background:
+                radial-gradient(circle at 72% 18%, rgba(72,218,229,0.42), transparent 22%),
+                radial-gradient(circle at 15% 70%, rgba(39,143,230,0.50), transparent 32%),
+                linear-gradient(145deg, #243b7e 0%, #15174f 58%, #17144f 100%);
+        }
+
+        .user-list-card .search-panel h1 {
+            text-align: left;
+            margin: 0 0 6px;
+            font-size: 34px;
+            font-weight: 700;
+            color: #fff;
+        }
+
+        .user-list-card .search-panel .panel-sub {
+            margin: 0 0 1.25rem;
+            color: rgba(255,255,255,0.82);
+            font-size: 14px;
+        }
+
+        .user-list-card .search-row {
+            width: 100% !important;
+            justify-content: flex-start !important;
+            flex-wrap: nowrap !important;
+        }
+
+        .user-list-card .search-field {
+            width: 360px !important;
+            max-width: calc(100% - 100px) !important;
+            flex: 0 1 360px !important;
+        }
+
+        .user-list-card .form-control {
+            min-height: 48px;
+            border: 1px solid #e2e5ec;
+            border-radius: 10px;
+            background: #fdfdfe;
+            color: #17162e;
+            padding: 10px 14px;
+        }
+
+        .user-list-card .form-control:focus {
+            border-color: #67bda6;
+            box-shadow: 0 0 0 3px rgba(75,190,156,0.20);
+            background: #fff;
+        }
+
+        /* Green action buttons (Search / Previous / Next) */
+        .user-list-card .btn-pill {
+            min-height: 48px;
+            border: 0;
+            border-radius: 9px;
+            background: #2fbd83;
+            color: #fff;
+            padding-inline: 1.5rem;
+            font-weight: 800;
+            text-transform: capitalize;
+        }
+
+        .user-list-card .btn-pill:hover,
+        .user-list-card .btn-pill:focus {
+            background: #27a574;
+            color: #fff;
+        }
+
+        .user-list-card .btn-pill:disabled {
+            background: #cfd5df;
+            color: #fff;
+            opacity: 1;
+        }
+
+        /* ---------- Table ---------- */
+        .user-list-card .table {
+            width: 100%; /* table fills the whole card, no white gap on the right */
+            --bs-table-bg: #fff;
+            --bs-table-color: #17162e;
+            --bs-table-border-color: #e8ebf2;
+            margin: 0;
+        }
+
+        .user-list-card .table th,
+        .user-list-card .table td {
+            padding: 0.85rem 0.75rem;
+            white-space: nowrap;
+            vertical-align: middle;
+        }
+
+        .user-list-card .table-header th {
+            padding: 1rem 0.75rem;
+            --bs-table-bg: #15174f;
+            --bs-table-color: #fff;
+            background: linear-gradient(145deg, #243b7e 0%, #15174f 100%);
+            color: #fff;
+            font-size: 13px;
+            letter-spacing: 0.4px;
+            border-color: rgba(255,255,255,0.12);
+        }
+
+        .user-list-card .table tbody tr:hover {
+            --bs-table-bg: #f1f6fb;
+        }
+
+        .user-list-card .table .btn-sm {
+            border-radius: 9px;
+            font-weight: 700;
+        }
+
+        .user-list-card .table .btn-success {
+            background: #2fbd83;
+            border-color: #2fbd83;
+        }
+
+        /* ---------- Pagination ---------- */
+        .user-list-card .text-white {
+            color: #17162e !important;
+        }
+
+        /* ===== Fit-to-screen layout (desktop / tablet) =====
+           Card height = 100vh - header (94px) - top gap (10px) - fixed footer space (88px).
+           Banner on top, pagination pinned at the bottom, table fills the middle. */
+        @media (min-width: 768px) {
+            main.container-fluid { padding-top: 10px; padding-bottom: 0; }
+
+            .user-list-card {
+                display: flex;
+                flex-direction: column;
+                margin: 0 auto;
+                height: calc(100vh - 192px);
+                min-height: 430px;
+            }
+
+            .user-list-card .search-panel {
+                flex-shrink: 0;
+                padding: clamp(10px, 2.2vh, 32px) 2rem clamp(10px, 2vh, 28px);
+            }
+            .user-list-card .search-panel h1 { font-size: clamp(24px, 4vh, 34px); margin-bottom: 2px; }
+            .user-list-card .search-panel .panel-sub { margin-bottom: clamp(6px, 1.6vh, 20px); font-size: clamp(12px, 1.7vh, 14px); }
+            .user-list-card .form-control,
+            .user-list-card .btn-pill { min-height: clamp(34px, 5.2vh, 48px); }
+
+            /* table area takes the remaining height */
+            .user-list-card .table-responsive {
+                flex: 1 1 auto;
+                min-height: 0;
+                overflow-y: auto;
+                padding-bottom: 0 !important;
+            }
+            .user-list-card .table th,
+            .user-list-card .table td { padding: clamp(0.3rem, 1.1vh, 0.85rem) 0.75rem; font-size: clamp(12px, 1.8vh, 15px); }
+            .user-list-card .table-header th {
+                position: sticky;
+                top: 0;
+                z-index: 2;
+                padding: clamp(0.4rem, 1.4vh, 1rem) 0.75rem;
+            }
+
+            /* pagination pinned to the bottom of the card */
+            .user-list-card .table-responsive + div {
+                flex-shrink: 0;
+                border-top: 1px solid #e8ebf2;
+                padding-top: clamp(6px, 1.2vh, 16px) !important;
+                padding-bottom: clamp(6px, 1.2vh, 16px) !important;
+            }
+            .user-list-card .table-responsive + div .btn-pill { min-height: clamp(32px, 4.8vh, 44px); }
+        }
+
+        @media (max-width: 575.98px) {
+            .user-list-card { margin: 18px auto; border-radius: 18px; }
+            .user-list-card .search-panel { padding: 1.5rem 1rem; }
+            .user-list-card .search-panel h1 { font-size: 28px; }
+            .user-list-card .search-row { flex-wrap: nowrap !important; }
+        }
+    </style>
+</head>
+<body style="background-color: #e9ecef;">
+{% include 'header.html' %}
+<form method="POST">
+    {% csrf_token %}
+    <main class="container-fluid px-3">
+        <div class="user-list-card">
+            <div class="search-panel">
+                <h1 class="h3 mb-3">Subject List</h1>
+                <p class="panel-sub">Search, edit and manage subjects and their courses.</p>
+                <div class="d-flex align-items-center gap-2 search-row">
+                    <div class="search-field">
+                        <input type="text" name="name" placeholder="enter name here"
+                               class="form-control" value="{{ form.name }}">
+                    </div>
+                    <input class="btn btn-light btn-pill" type="submit" name="operation" value="search">
+                </div>
+            </div>
+    <div class="table-responsive px-0 pb-3 mt-0">
+    <table class="table table-hover table-bordered align-middle mb-0">
+        <tr class="table-header text-center">
+            <th>S. No.</th>
+            <th>Name</th>
+            <th>Description</th>
+            <th>Course</th>
+            <th>Edit | Delete</th>
+        </tr>
+        {% for l in form.list %}
+        <tr class="text-center">
+            <td>{{ form.index|add:forloop.counter }}</td>
+            <td>{{ l.name }}</td>
+            <td>{{ l.description }}</td>
+            <td>{{ l.course_name }}</td>
+            <td><a class="btn btn-sm btn-success px-3" href="/ors/Subject/{{ l.id }}/">Edit</a> <a class="btn btn-sm btn-danger px-3 ms-1" href="/ors/SubjectList/{{ l.id }}/">Delete</a>
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+    </div>
+    <div class="d-flex align-items-center justify-content-center gap-3 px-3 py-3">
+        <input class="btn btn-light btn-pill" type="submit" name="operation" value="previous" {% if form.disable_previous %} disabled {% endif %}>
+        <b class="text-white">Page : {{form.page_no}}</b>
+        <input class="btn btn-light btn-pill" type="submit" name="operation" value="next" {% if form.disable_next %} disabled {% endif %}>
+    </div>
+    <input type="hidden" name="pageNo" value="{{ form.page_no}} ">
+        </div>
+    </main>
+</form>
+
+{% include 'footer.html' %}
+</body>
+</html>
